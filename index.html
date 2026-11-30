@@ -548,6 +548,7 @@ async function ghSave(data, token) {
     const fullTreeRes = await fetch(`${BASE}/git/trees/${treeSha}?recursive=1`, { headers });
     if (fullTreeRes.ok) {
       const fullTree = await fullTreeRes.json();
+      if (fullTree.truncated) existingShaByPath.__truncated = true;
       (fullTree.tree || []).forEach(entry => {
         if (entry.type === 'blob') existingShaByPath[entry.path] = entry.sha;
       });
@@ -587,11 +588,23 @@ async function ghSave(data, token) {
     batch.forEach((bc, j) => { bc.sha = batchShas[j]; });
   }
 
+  // ── Novel Updates feed: per-chapter pages + rss.xml, saved in the SAME commit ──
+  let feedEntries = [];
+  window._feedNote = "";
+  try {
+    const feed = await buildFeedFiles(data, existingShaByPath, BASE, headers);
+    feedEntries = feed.entries;
+    window._feedNote = feed.note;
+  } catch (e) {
+    window._feedNote = "⚠️ Books published, but the Novel Updates feed was not updated: " + e.message;
+  }
+
   // ── Build the tree entries — reused shas for unchanged books, fresh shas for changed ones ──
   const treeEntries = [
     { path: "index.json", mode: "100644", type: "blob", sha: indexBlobSha },
     ...unchanged.map(bc => ({ path: bc.path, mode: "100644", type: "blob", sha: bc.sha })),
     ...toUpload.map(bc => ({ path: bc.path, mode: "100644", type: "blob", sha: bc.sha })),
+    ...feedEntries,
   ];
 
   // ── Create new tree ──
@@ -637,8 +650,7 @@ async function ghSave(data, token) {
     _bookSnapshot[bc.book.id] = bc.content;
   });
 
-  // Also publish rss.xml
-  try { await ghSaveRSS(data, token); } catch {}
+  // rss.xml + chapter pages were already saved in the commit above
 
   return true;
 }
@@ -731,6 +743,145 @@ function buildRSS(data) {
 ${items}
   </channel>
 </rss>`;
+}
+
+/* ─── Novel Updates feed (chapter pages + rss.xml) ─────────── */
+// Novel Updates cannot read "#/read/..." links (everything after # is invisible
+// to a crawler, so every chapter looks like the same home page). So each new
+// chapter gets its own tiny real page at /c/<bookId>/<chapterNumber>.html that
+// sends readers straight into the normal reader. rss.xml lists those pages.
+const FEED_MAX_ITEMS = 60;
+
+function feedEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+const feedStubPath = (bookId, num) => `c/${bookId}/${num}.html`;
+const feedStubUrl  = (bookId, num) => `${SITE_URL}/${feedStubPath(bookId, num)}`;
+const feedReaderUrl = (bookId, idx) => `${SITE_URL}/#/read/${bookId}/${idx}`;
+
+function buildStubHtml(bookTitle, num, chTitle, bookId, idx) {
+  const heading = `${bookTitle} – Chapter ${num}: ${chTitle}`;
+  const reader = feedReaderUrl(bookId, idx);
+  const self = feedStubUrl(bookId, num);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${feedEsc(heading)} | Ink Escapism</title>
+<link rel="canonical" href="${feedEsc(self)}">
+<meta property="og:title" content="${feedEsc(heading)}">
+<meta property="og:url" content="${feedEsc(self)}">
+</head><body style="font-family:Georgia,serif;max-width:640px;margin:60px auto;padding:0 20px;text-align:center">
+<h1 style="font-size:1.4rem">${feedEsc(heading)}</h1>
+<p><a href="${feedEsc(reader)}">Read this chapter on Ink Escapism</a></p>
+<script>location.replace(${JSON.stringify(reader).replace(/</g,'\\u003c')});<\/script>
+</body></html>`;
+}
+
+function buildRSSFromItems(items) {
+  const xmlItems = items.map(e => {
+    const url = feedStubUrl(e.bookId, e.num);
+    const title = feedEsc(`${e.bookTitle} – Chapter ${e.num}: ${e.title}`);
+    return `    <item>
+      <title>${title}</title>
+      <link>${feedEsc(url)}</link>
+      <guid isPermaLink="true">${feedEsc(url)}</guid>
+      <pubDate>${new Date(e.pubDate).toUTCString()}</pubDate>
+      <description>${title}</description>
+    </item>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ink Escapism – Chinese Webnovel Translations</title>
+    <link>${SITE_URL}/</link>
+    <description>Free English translations of Chinese webnovels — xianxia, wuxia, romance, cultivation and more. Updated regularly.</description>
+    <language>en</language>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${xmlItems}
+  </channel>
+</rss>`;
+}
+
+// Returns { entries, note }: git-tree entries (content inline) to add to the publish commit.
+async function buildFeedFiles(data, existingShaByPath, BASE, headers) {
+  const paths = Object.keys(existingShaByPath).filter(k => k !== '__truncated');
+  if (!paths.length || existingShaByPath.__truncated) {
+    throw new Error("couldn't read the repo file list");
+  }
+
+  // Previous feed items (kept so older chapters stay in the feed)
+  let oldItems = [];
+  const oldSha = existingShaByPath["feed-items.json"];
+  if (oldSha) {
+    const r = await fetch(`${BASE}/git/blobs/${oldSha}`, { headers });
+    if (!r.ok) throw new Error("couldn't read the previous feed");
+    const j = await r.json();
+    const bytes = Uint8Array.from(atob(String(j.content).replace(/\s/g, '')), c => c.charCodeAt(0));
+    oldItems = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(oldItems)) oldItems = [];
+  }
+
+  // Which chapter pages already exist, and the highest one per book
+  const have = new Set();
+  const maxNum = {};
+  paths.forEach(pth => {
+    const m = /^c\/([^/]+)\/(\d+)\.html$/.exec(pth);
+    if (!m) return;
+    have.add(pth);
+    maxNum[m[1]] = Math.max(maxNum[m[1]] || 0, parseInt(m[2], 10));
+  });
+
+  const entries = [];
+  const fresh = [];   // brand-new chapters that go into the feed
+  let seeded = 0;
+
+  for (const book of (data.books || [])) {
+    if (book.status === 'upcoming') continue;
+    const pub = [];
+    (book.chapters || []).forEach((ch, idx) => { if (!ch.advanced) pub.push({ ch, idx }); });
+    if (!pub.length) continue;
+    const bid = String(book.id);
+    const mk = (p) => ({
+      path: feedStubPath(bid, p.idx + 1), mode: "100644", type: "blob",
+      content: buildStubHtml(book.title, p.idx + 1, p.ch.title || `Chapter ${p.idx + 1}`, bid, p.idx)
+    });
+
+    if (!maxNum[bid]) {
+      // First time this book is seen: make pages for its first 2 and last 2
+      // chapters (so you can add the series on Novel Updates by hand), but do
+      // NOT push them into the feed as "new".
+      const pick = new Set([0, 1, pub.length - 2, pub.length - 1].filter(i => i >= 0 && i < pub.length));
+      pick.forEach(i => { entries.push(mk(pub[i])); seeded++; });
+    } else {
+      pub.forEach(p => {
+        const num = p.idx + 1;
+        if (num > maxNum[bid] && !have.has(feedStubPath(bid, num))) {
+          entries.push(mk(p));
+          fresh.push({ bookId: bid, bookTitle: book.title, num, title: p.ch.title || `Chapter ${num}` });
+        }
+      });
+    }
+  }
+
+  // Give each new chapter its own timestamp (earlier chapters slightly earlier)
+  const base = Date.now() - fresh.length * 1000;
+  fresh.forEach((it, i) => { it.pubDate = new Date(base + i * 1000).toISOString(); });
+  const items = [...fresh, ...oldItems]
+    .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
+    .slice(0, FEED_MAX_ITEMS);
+
+  const rssExists = !!existingShaByPath["rss.xml"];
+  if (fresh.length || !rssExists || !oldSha) {
+    entries.push({ path: "rss.xml", mode: "100644", type: "blob", content: buildRSSFromItems(items) });
+    entries.push({ path: "feed-items.json", mode: "100644", type: "blob", content: JSON.stringify(items, null, 1) });
+  }
+
+  let note = "";
+  if (fresh.length) note = `📡 ${fresh.length} new chapter${fresh.length === 1 ? '' : 's'} added to the Novel Updates feed.`;
+  else if (seeded) note = "📡 Novel Updates feed set up. New chapters you add from now on will appear in it.";
+  return { entries, note };
 }
 
 async function ghSaveRSS(data, token) {
@@ -994,13 +1145,13 @@ function useStorage() {
     setSyncMsg("☁️ Publishing to GitHub…");
     try {
       await ghSave(newData || data, sessionToken.current);
-      setSyncMsg("✅ Published! Readers can see your changes.");
+      setSyncMsg("✅ Published! Readers can see your changes." + (window._feedNote ? " " + window._feedNote : ""));
     } catch(e) {
       // Clear cached token on failure so they can re-enter a correct one
       sessionToken.current = null;
       setSyncMsg("⚠️ Publish failed: " + e.message);
     }
-    setTimeout(() => setSyncMsg(""), 5000);
+    setTimeout(() => setSyncMsg(""), 9000);
   }
 
   return [data, setData, pushToGitHub, syncMsg, synced, remoteLoaded, incompleteBookIds, retryLoadMissing, loadFailed];
