@@ -5201,8 +5201,7 @@ function SiteUnderRepair({ isAdmin }) {
 const SOCIALS_DEFAULTS = {
   enabled: true,
   heading: 'Join our community',
-  line1: "Join our socials to request a translation, or request an ebook that doesn't exist yet. You can also help choose the next book we translate.",
-  line2: 'Ebooks for finished stories are free. Request them in our server.',
+  line1: 'Join our servers to request a book for translation or an ebook for download.',
   holidayOn: false,
   holidayLine: 'Holiday perk: members can get ebooks while the holiday packages are running.',
   links: []
@@ -5232,7 +5231,6 @@ function SocialsFooter({ data }) {
       }}>
         {cfg.heading ? <h3 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 800 }}>{cfg.heading}</h3> : null}
         {cfg.line1 ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 15, lineHeight: 1.55, color: 'var(--ink-text)' }}>{cfg.line1}</p> : null}
-        {cfg.line2 ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 15, lineHeight: 1.55, fontWeight: 600 }}>{cfg.line2}</p> : null}
         {cfg.holidayOn && cfg.holidayLine ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 14, lineHeight: 1.55, color: '#7c3aed', fontWeight: 600 }}>{cfg.holidayLine}</p> : null}
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 16 }}>
           {links.map(l => (
@@ -5278,7 +5276,6 @@ function SocialsManager({ data, setData }) {
         <div style={{ fontWeight: 700, marginBottom: 4 }}>Message</div>
         <input className="admin-input" style={field} value={cfg.heading} placeholder="Heading" onChange={e => save({ heading: e.target.value })} />
         <textarea className="admin-input" rows={3} style={field} value={cfg.line1} placeholder="Main message" onChange={e => save({ line1: e.target.value })} />
-        <textarea className="admin-input" rows={2} style={field} value={cfg.line2} placeholder="Second line (ebook note)" onChange={e => save({ line2: e.target.value })} />
         <label className="admin-label" style={{ display: 'block', marginTop: 10 }}>
           <input type="checkbox" checked={!!cfg.holidayOn} onChange={e => save({ holidayOn: e.target.checked })} /> Show the holiday line
         </label>
