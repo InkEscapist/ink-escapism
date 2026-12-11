@@ -2266,5 +2266,28 @@
         ]
       }
     ]
+  },
+  "socials": {
+    "enabled": true,
+    "heading": "Join our community",
+    "line1": "Join our servers to request a book for translation or an ebook for download.",
+    "holidayOn": false,
+    "holidayLine": "Holiday perk: members can get ebooks while the holiday packages are running.",
+    "links": [
+      {
+        "id": "sl1796962486379",
+        "name": "Discord",
+        "url": "https://discord.gg/5tYca6mk",
+        "icon": "",
+        "enabled": true
+      },
+      {
+        "id": "sl1796962523039",
+        "name": "Telegram",
+        "url": "https://t.me/inkescapism",
+        "icon": "",
+        "enabled": true
+      }
+    ]
   }
 }
