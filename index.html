@@ -1331,9 +1331,11 @@ function HolidayManager({ data, setData }) {
   );
 }
 
-function Header({ dark, setDark }) {
+function Header({ dark, setDark, data }) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const closeSidebar = () => setSidebarOpen(false);
+  const socialCfg = { ...SOCIALS_DEFAULTS, ...(data && data.socials ? data.socials : {}) };
+  const socialLinks = socialCfg.enabled === false ? [] : (socialCfg.links || []).filter(l => l.enabled !== false && l.name && isSafeUrl(l.url));
 
   return (
     <header style={{ borderBottom: '1px solid var(--ink-border)' }}>
@@ -1398,7 +1400,13 @@ function Header({ dark, setDark }) {
         transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
         transition: 'transform 0.2s ease',
         zIndex: 401, padding: '20px 8px', display: 'flex', flexDirection: 'column', gap: 2,
+        overflowY: 'auto',
       }}>
+        <style>{`
+          @keyframes ink-gear-spin { to { transform: rotate(360deg); } }
+          .ink-gear { display: inline-block; animation: ink-gear-spin 8s linear infinite; }
+          @media (prefers-reduced-motion: reduce) { .ink-gear { animation: none; } }
+        `}</style>
         <p style={{
           fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em',
           color: 'var(--ink-muted)', padding: '0 12px', marginBottom: 10,
@@ -1408,8 +1416,37 @@ function Header({ dark, setDark }) {
         <a className="nav-link" href="#" onClick={closeSidebar} style={{ padding: '10px 12px', fontSize: 15 }}>Home</a>
         <a className="nav-link" href="#/all-books" onClick={closeSidebar} style={{ padding: '10px 12px', fontSize: 15 }}>All Books</a>
         <a className="nav-link" href="#/search" onClick={closeSidebar} style={{ padding: '10px 12px', fontSize: 15 }}>🔍 Search</a>
-        <div style={{ borderTop: '1px solid var(--ink-border)', margin: '10px 4px' }} />
-        <a className="nav-link" href="#/admin" onClick={closeSidebar} style={{ padding: '10px 12px', fontSize: 15 }}>⚙️ Admin</a>
+        {socialLinks.length > 0 && (<>
+          <div style={{ borderTop: '1px solid var(--ink-border)', margin: '10px 4px' }} />
+          <p style={{
+            fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em',
+            color: 'var(--ink-muted)', padding: '0 12px', margin: '4px 0 8px',
+          }}>
+            Join our servers
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', padding: '0 12px' }}>
+            {socialLinks.map(l => (
+              <a key={l.id} href={l.url.trim()} target="_blank" rel="noopener noreferrer"
+                 title={l.name} aria-label={l.name}
+                 style={{
+                   width: 44, height: 44, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                   border: '1px solid var(--ink-border)', background: 'var(--ink-card)', textDecoration: 'none', fontSize: 22,
+                 }}>
+                {l.icon && isSafeUrl(l.icon)
+                  ? <img src={l.icon.trim()} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
+                  : <span aria-hidden="true">{socialIcon(l.name)}</span>}
+              </a>
+            ))}
+          </div>
+        </>)}
+        {/* Admin sits at the very bottom, small and out of the way */}
+        <div style={{ marginTop: 'auto', padding: '16px 12px 4px', borderTop: '1px solid var(--ink-border)' }}>
+          <a href="#/admin" onClick={closeSidebar} title="Admin" aria-label="Admin"
+             style={{ display: 'inline-flex', width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
+                      textDecoration: 'none', fontSize: 20, opacity: 0.55 }}>
+            <span className="ink-gear" aria-hidden="true">⚙️</span>
+          </a>
+        </div>
       </nav>
     </header>
   );
@@ -5253,7 +5290,7 @@ function SocialsManager({ data, setData }) {
   const save = patch => setData({ ...data, socials: { ...cfg, ...patch } });
   const links = cfg.links || [];
   const updLink = (id, patch) => save({ links: links.map(l => l.id === id ? { ...l, ...patch } : l) });
-  const addLink = (name) => save({ links: [...links, { id: 'sl' + Date.now(), name: name || '', url: '', enabled: true }] });
+  const addLink = (name) => save({ links: [...links, { id: 'sl' + Date.now(), name: name || '', url: '', icon: '', enabled: true }] });
   const delLink = id => { if (confirm('Remove this social link?')) save({ links: links.filter(l => l.id !== id) }); };
   const move = (i, d) => {
     const j = i + d;
@@ -5293,6 +5330,7 @@ function SocialsManager({ data, setData }) {
             <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', color: '#dc2626' }} onClick={() => delLink(l.id)}>Delete</button>
           </div>
           <input className="admin-input" style={field} value={l.url} placeholder="https://… invite link" onChange={e => updLink(l.id, { url: e.target.value })} />
+          <input className="admin-input" style={field} value={l.icon || ''} placeholder="Logo image link (optional, https://… — leave empty for the default icon)" onChange={e => updLink(l.id, { icon: e.target.value })} />
           {l.url && !isSafeUrl(l.url) ? <div style={{ color: '#dc2626', fontSize: 13, marginTop: 6 }}>The link must start with https:// or it will not show.</div> : null}
         </div>
       ))}
@@ -5335,7 +5373,7 @@ function App() {
 
   return (
     <div className={dark ? 'dark-mode' : ''} style={{ minHeight: '100vh', background: 'var(--ink-bg)', color: 'var(--ink-text)' }}>
-      <Header dark={dark} setDark={setDark} />
+      <Header dark={dark} setDark={setDark} data={data} />
       {syncMsg && !showRepairScreen ? (
         <div style={{
           position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)',
