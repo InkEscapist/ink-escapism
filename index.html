@@ -522,7 +522,8 @@ async function ghSave(data, token) {
     tags: data.tags || [],
     adminCollections: data.adminCollections || [],
     pageLayout: data.pageLayout || [],
-    holidayPromo: data.holidayPromo || null
+    holidayPromo: data.holidayPromo || null,
+    socials: data.socials || null
   };
 
   // ── Get current branch ref ──
@@ -4797,6 +4798,7 @@ function Admin({ data, setData, pushToGitHub, incompleteBookIds, retryLoadMissin
           { id: 'tags', label: '🏷 Front-Page Tags' },
           { id: 'collections', label: '📁 My Collections' },
           { id: 'holiday', label: '🎁 Holiday Packages' },
+          { id: 'socials', label: '💬 Socials' },
           { id: 'analytics', label: '📊 Analytics' },
           { id: 'settings', label: '⚙ Settings' }
         ].map(tab => (
@@ -4861,6 +4863,7 @@ function Admin({ data, setData, pushToGitHub, incompleteBookIds, retryLoadMissin
       {adminTab === 'collections' && <CollectionsManager data={data} setData={setData} />}
 
       {adminTab === 'holiday' && <HolidayManager data={data} setData={setData} />}
+      {adminTab === 'socials' && <SocialsManager data={data} setData={setData} />}
 
       {/* ── Settings tab ── */}
       {adminTab === 'settings' && <SettingsPanel />}
@@ -5193,6 +5196,118 @@ function SiteUnderRepair({ isAdmin }) {
   );
 }
 
+
+/* ─── Socials (footer block + admin tab) ───────────────── */
+const SOCIALS_DEFAULTS = {
+  enabled: true,
+  heading: 'Join our community',
+  line1: "Join our socials to request a translation, or request an ebook that doesn't exist yet. You can also help choose the next book we translate.",
+  line2: 'Ebooks for finished stories are free. Request them in our server.',
+  holidayOn: false,
+  holidayLine: 'Holiday perk: members can get ebooks while the holiday packages are running.',
+  links: []
+};
+
+function socialIcon(name) {
+  const n = (name || '').toLowerCase();
+  if (n.includes('discord')) return '💬';
+  if (n.includes('telegram')) return '✈️';
+  if (n.includes('facebook')) return '👥';
+  if (n.includes('instagram')) return '📷';
+  if (n.includes('tiktok')) return '🎵';
+  return '🔗';
+}
+
+function isSafeUrl(u) { return /^https?:\/\//i.test((u || '').trim()); }
+
+function SocialsFooter({ data }) {
+  const cfg = { ...SOCIALS_DEFAULTS, ...(data && data.socials ? data.socials : {}) };
+  const links = (cfg.links || []).filter(l => l.enabled !== false && l.name && isSafeUrl(l.url));
+  if (cfg.enabled === false || !links.length) return null;
+  return (
+    <div style={{ maxWidth: 1100, margin: '40px auto 0', padding: '0 16px 40px' }}>
+      <div style={{
+        border: '1px solid var(--ink-border)', background: 'var(--ink-card)',
+        borderRadius: 16, padding: '24px 20px', textAlign: 'center'
+      }}>
+        {cfg.heading ? <h3 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 800 }}>{cfg.heading}</h3> : null}
+        {cfg.line1 ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 15, lineHeight: 1.55, color: 'var(--ink-text)' }}>{cfg.line1}</p> : null}
+        {cfg.line2 ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 15, lineHeight: 1.55, fontWeight: 600 }}>{cfg.line2}</p> : null}
+        {cfg.holidayOn && cfg.holidayLine ? <p style={{ margin: '0 auto 8px', maxWidth: 560, fontSize: 14, lineHeight: 1.55, color: '#7c3aed', fontWeight: 600 }}>{cfg.holidayLine}</p> : null}
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 16 }}>
+          {links.map(l => (
+            <a key={l.id} href={l.url.trim()} target="_blank" rel="noopener noreferrer" style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              padding: '10px 20px', borderRadius: 99, fontWeight: 700, fontSize: 15,
+              background: 'var(--ink-accent)', color: 'var(--ink-accent-text)', textDecoration: 'none'
+            }}>
+              <span aria-hidden="true">{socialIcon(l.name)}</span> {l.name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SocialsManager({ data, setData }) {
+  const cfg = { ...SOCIALS_DEFAULTS, ...(data.socials || {}) };
+  const save = patch => setData({ ...data, socials: { ...cfg, ...patch } });
+  const links = cfg.links || [];
+  const updLink = (id, patch) => save({ links: links.map(l => l.id === id ? { ...l, ...patch } : l) });
+  const addLink = (name) => save({ links: [...links, { id: 'sl' + Date.now(), name: name || '', url: '', enabled: true }] });
+  const delLink = id => { if (confirm('Remove this social link?')) save({ links: links.filter(l => l.id !== id) }); };
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= links.length) return;
+    const arr = links.slice();
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    save({ links: arr });
+  };
+  const field = { width: '100%', marginTop: 8 };
+  return (
+    <div>
+      <p style={{ color: 'var(--ink-muted)', fontSize: 14, marginBottom: 14 }}>
+        This block appears at the bottom of every page once at least one link below has a name and a full link (starting with https://). Changes apply after you press Publish.
+      </p>
+      <label className="admin-label" style={{ display: 'block', marginBottom: 12 }}>
+        <input type="checkbox" checked={cfg.enabled !== false} onChange={e => save({ enabled: e.target.checked })} /> Show the socials block
+      </label>
+
+      <div style={{ border: '1px solid var(--ink-border)', borderRadius: 12, padding: 14, marginBottom: 16, background: 'var(--ink-card)' }}>
+        <div style={{ fontWeight: 700, marginBottom: 4 }}>Message</div>
+        <input className="admin-input" style={field} value={cfg.heading} placeholder="Heading" onChange={e => save({ heading: e.target.value })} />
+        <textarea className="admin-input" rows={3} style={field} value={cfg.line1} placeholder="Main message" onChange={e => save({ line1: e.target.value })} />
+        <textarea className="admin-input" rows={2} style={field} value={cfg.line2} placeholder="Second line (ebook note)" onChange={e => save({ line2: e.target.value })} />
+        <label className="admin-label" style={{ display: 'block', marginTop: 10 }}>
+          <input type="checkbox" checked={!!cfg.holidayOn} onChange={e => save({ holidayOn: e.target.checked })} /> Show the holiday line
+        </label>
+        <textarea className="admin-input" rows={2} style={field} value={cfg.holidayLine} placeholder="Holiday line" onChange={e => save({ holidayLine: e.target.value })} />
+      </div>
+
+      <div style={{ fontWeight: 700, marginBottom: 8 }}>Social links</div>
+      {links.map((l, i) => (
+        <div key={l.id} style={{ border: '1px solid var(--ink-border)', borderRadius: 12, padding: 14, marginBottom: 12, background: 'var(--ink-card)' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <input className="admin-input" style={{ flex: 1, minWidth: 140 }} value={l.name} placeholder="Name (e.g. Discord)" onChange={e => updLink(l.id, { name: e.target.value })} />
+            <label className="admin-label"><input type="checkbox" checked={l.enabled !== false} onChange={e => updLink(l.id, { enabled: e.target.checked })} /> On</label>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto' }} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto' }} onClick={() => move(i, 1)} disabled={i === links.length - 1}>↓</button>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', color: '#dc2626' }} onClick={() => delLink(l.id)}>Delete</button>
+          </div>
+          <input className="admin-input" style={field} value={l.url} placeholder="https://… invite link" onChange={e => updLink(l.id, { url: e.target.value })} />
+          {l.url && !isSafeUrl(l.url) ? <div style={{ color: '#dc2626', fontSize: 13, marginTop: 6 }}>The link must start with https:// or it will not show.</div> : null}
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', fontWeight: 700 }} onClick={() => addLink('Discord')}>+ Discord</button>
+        <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', fontWeight: 700 }} onClick={() => addLink('Telegram')}>+ Telegram</button>
+        <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', fontWeight: 700 }} onClick={() => addLink('')}>+ Other</button>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [data, setData, pushToGitHub, syncMsg, synced, remoteLoaded, incompleteBookIds, retryLoadMissing, loadFailed] = useStorage();
   const [dark, setDark] = React.useState(false);
@@ -5240,6 +5355,7 @@ function App() {
       ) : (<>
         {promo && isHome && !showRepairScreen && <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 16px' }}><HolidayBanner promo={promo} /></div>}
         {page}
+        {!route.startsWith('#/admin') && !showRepairScreen && <SocialsFooter data={data} />}
       </>)}
       {promo && isHome && synced && <HolidayPopup promo={promo} />}
     </div>
