@@ -216,6 +216,16 @@
   .dark-mode .badge-completed{ background: #1e3a8a; color: #bfdbfe; }
   .dark-mode .badge-upcoming { background: #713f12; color: #fef08a; }
 
+  /* Support note under ebook buttons */
+  .support-note {
+    color: #7c3aed;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    margin: 12px 0 0;
+  }
+  .dark-mode .support-note { color: #c4b5fd; }
+
   /* Patreon-style button */
   .patreon-btn {
     background: linear-gradient(135deg, #f96854, #ff424d);
@@ -1661,6 +1671,14 @@ function SearchPage({ data }) {
   );
 }
 
+function SupportNote({ afterReading }) {
+  return (
+    <p className="support-note">
+      {afterReading ? 'Enjoying the story? ' : ''}Read for free with our weekly updates, or support us by downloading the full ebook updated to the raws. Your donation goes towards unlocking more chapters or books from the author’s site.
+    </p>
+  );
+}
+
 function MoreBooksPage({ books, title, status, remoteLoaded, tag }) {
   const isTag = !!tag;
   const locked = isTag && isTagLocked(tag);
@@ -1969,6 +1987,7 @@ function BookPage({ data, setData, remoteLoaded }) {
           <a href={`#/read/${book.id}`} className="btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginTop: 8 }}>
             Read Now →
           </a>
+          {book.customBtnLabel && book.customBtnUrl && <SupportNote />}
         </div>
       </div>
       <hr className="section-divider" style={{ marginTop: 28 }} />
@@ -2362,6 +2381,9 @@ function Reader({ data, setData, remoteLoaded }) {
 
       {/* Bottom nav */}
       {navBar(false)}
+
+      {/* Support note — last chapter only, only for books that have the ebook/custom button */}
+      {isLast && book.customBtnLabel && book.customBtnUrl && <SupportNote afterReading />}
 
       {/* All recommendations — last chapter only, right under the nav */}
       {isLast && <AllRecommendations book={book} allBooks={data.books} />}
