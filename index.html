@@ -219,10 +219,11 @@
   /* Support note under ebook buttons */
   .support-note {
     color: #7c3aed;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
-    line-height: 1.55;
-    margin: 12px 0 0;
+    line-height: 1.5;
+    margin: 14px 0 0;
+    width: 100%;
   }
   .dark-mode .support-note { color: #c4b5fd; }
 
@@ -1987,10 +1988,10 @@ function BookPage({ data, setData, remoteLoaded }) {
           <a href={`#/read/${book.id}`} className="btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginTop: 8 }}>
             Read Now →
           </a>
-          {book.customBtnLabel && book.customBtnUrl && <SupportNote />}
         </div>
       </div>
-      <hr className="section-divider" style={{ marginTop: 28 }} />
+      {book.customBtnLabel && book.customBtnUrl && <SupportNote />}
+      <hr className="section-divider" style={{ marginTop: book.customBtnLabel && book.customBtnUrl ? 14 : 28 }} />
       <h2 style={{ fontWeight: 700, marginBottom: 10 }}>Synopsis</h2>
       <p style={{ lineHeight: 1.8, whiteSpace: 'pre-wrap', color: 'var(--ink-text)' }}>{book.synopsis}</p>
       {chapters.length > 0 &&
