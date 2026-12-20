@@ -32,6 +32,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": false,
+      "lastUpdate": null,
       "chapterCount": 472
     },
     {
@@ -71,6 +72,7 @@
       "weeklyUpdates": false,
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 93
     },
     {
@@ -95,6 +97,7 @@
       ],
       "showPatreonOnLast": false,
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 115
     },
     {
@@ -130,7 +133,11 @@
       "cpaGates": 3,
       "weeklyUpdates": true,
       "readerMessage": "",
-      "chapterCount": 170
+      "lastUpdate": {
+        "at": 1797743682664,
+        "chapter": 175
+      },
+      "chapterCount": 175
     },
     {
       "id": "1776443629230",
@@ -164,7 +171,11 @@
       "cpaGates": 3,
       "weeklyUpdates": true,
       "readerMessage": "",
-      "chapterCount": 240
+      "lastUpdate": {
+        "at": 1797743682664,
+        "chapter": 245
+      },
+      "chapterCount": 245
     },
     {
       "id": "1777691358789",
@@ -184,6 +195,7 @@
       "weeklyUpdates": false,
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 157
     },
     {
@@ -203,6 +215,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": false,
+      "lastUpdate": null,
       "chapterCount": 40
     },
     {
@@ -226,7 +239,11 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
-      "chapterCount": 115
+      "lastUpdate": {
+        "at": 1797743682665,
+        "chapter": 120
+      },
+      "chapterCount": 120
     },
     {
       "id": "1780855707303",
@@ -245,6 +262,7 @@
       "recommendations": [],
       "showPatreonOnLast": false,
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 140
     },
     {
@@ -266,6 +284,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": false,
+      "lastUpdate": null,
       "chapterCount": 50
     },
     {
@@ -289,6 +308,7 @@
       "cpaGates": 3,
       "readerMessage": "",
       "weeklyUpdates": false,
+      "lastUpdate": null,
       "chapterCount": 49
     },
     {
@@ -327,7 +347,11 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
-      "chapterCount": 89
+      "lastUpdate": {
+        "at": 1797743682665,
+        "chapter": 94
+      },
+      "chapterCount": 94
     },
     {
       "title": "Secret Crush Loses Memory and Becomes My Boyfriend",
@@ -348,6 +372,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 85
     },
     {
@@ -369,6 +394,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 85
     },
     {
@@ -404,6 +430,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 95
     },
     {
@@ -423,6 +450,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 95
     },
     {
@@ -444,6 +472,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 105
     },
     {
@@ -465,6 +494,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 95
     },
     {
@@ -484,6 +514,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 300
     },
     {
@@ -503,6 +534,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 95
     },
     {
@@ -524,6 +556,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 90
     },
     {
@@ -545,6 +578,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "weeklyUpdates": true,
+      "lastUpdate": null,
       "chapterCount": 100
     },
     {
@@ -564,6 +598,7 @@
       "customBtnUrl": "https://www.patreon.com/posts/165833073?utm_campaign=postshare_creator&utm_content=android_share",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 85
     },
     {
@@ -599,6 +634,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 415
     },
     {
@@ -638,6 +674,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 253
     },
     {
@@ -673,6 +710,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 272
     },
     {
@@ -708,6 +746,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 108
     },
     {
@@ -743,6 +782,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 180
     },
     {
@@ -778,6 +818,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 85
     },
     {
@@ -817,6 +858,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 171
     },
     {
@@ -856,6 +898,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 244
     },
     {
@@ -887,6 +930,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 30
     },
     {
@@ -926,6 +970,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 57
     },
     {
@@ -953,6 +998,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 114
     },
     {
@@ -984,6 +1030,7 @@
       "cpaGates": 2,
       "readerMessage": "",
       "archived": true,
+      "lastUpdate": null,
       "chapterCount": 63
     },
     {
@@ -1020,6 +1067,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-after-167423071?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 75
     },
     {
@@ -1058,6 +1106,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-spring-167422679?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 65
     },
     {
@@ -1092,6 +1141,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-ebook-167422153?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 65
     },
     {
@@ -1128,6 +1178,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/oh-turns-out-im-168507293?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 70
     },
     {
@@ -1163,6 +1214,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-want-168506358?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 70
     },
     {
@@ -1197,6 +1249,7 @@
       "customBtnUrl": "https://www.patreon.com/posts/168927947?utm_campaign=postshare_creator&utm_content=android_share",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 65
     },
     {
@@ -1216,6 +1269,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-entire-168931754?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 70
     },
     {
@@ -1238,6 +1292,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-im-in-168928959?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 65
     },
     {
@@ -1270,6 +1325,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-2nd-170163555?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 75
     },
     {
@@ -1304,6 +1360,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-from-170165517?",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 57
     },
     {
@@ -1326,6 +1383,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/after-marriage-170167440?",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 52
     },
     {
@@ -1365,6 +1423,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-did-170168239?",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 67
     },
     {
@@ -1403,6 +1462,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/ful-book-this-170169329?",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 65
     },
     {
@@ -1438,6 +1498,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-your-172015600?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 45
     },
     {
@@ -1472,6 +1533,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-phone-172015047?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 50
     },
     {
@@ -1510,6 +1572,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-my-top-173346699?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 33
     },
     {
@@ -1549,6 +1612,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-and-173346320?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 40
     },
     {
@@ -1587,6 +1651,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-jilted-173345921?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 40
     },
     {
@@ -1626,6 +1691,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-crown-173345648?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 37
     },
     {
@@ -1661,6 +1727,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-your-173345225?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 40
     },
     {
@@ -1683,6 +1750,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/from-young-maid-175490544?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 29
     },
     {
@@ -1705,6 +1773,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-has-it-175490920?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 38
     },
     {
@@ -1726,6 +1795,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-odds-175489165?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 29
     },
     {
@@ -1748,6 +1818,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-by-me-175491741?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 29
     },
     {
@@ -1770,6 +1841,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-wasnt-175492304?",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 35
     },
     {
@@ -1805,6 +1877,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-guide-177471615?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 19
     },
     {
@@ -1841,6 +1914,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-after-177472014?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 18
     },
     {
@@ -1862,6 +1936,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/listening-to-in-177472297?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 24
     },
     {
@@ -1876,13 +1951,15 @@
       "id": "1796602565561",
       "recommendations": [],
       "frontTags": [
-        "tag_1777957425566"
+        "tag_1777957425566",
+        "tag_1792924574206"
       ],
       "weeklyUpdates": true,
       "customBtnLabel": "📥 Full Book",
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-spring-177472521?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 30
     },
     {
@@ -1905,6 +1982,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/palace-gates-177472720?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 22
     },
     {
@@ -1927,6 +2005,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-fourth-177472884?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 20
     },
     {
@@ -1949,6 +2028,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/lfull-book-path-177473115?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 19
     },
     {
@@ -1971,6 +2051,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-salted-177473308?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 28
     },
     {
@@ -2007,6 +2088,7 @@
       "customBtnUrl": "https://www.patreon.com/LaoShandiDeBaobei/posts/full-book-wet-is-177473526?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
       "cpaGates": 2,
       "readerMessage": "",
+      "lastUpdate": null,
       "chapterCount": 20
     }
   ],
@@ -2268,5 +2350,13 @@
       }
     ]
   },
-  "socials": null
+  "socials": null,
+  "featured": [
+    "1787444669170",
+    "1796602604997",
+    "1776443629230",
+    "1790007922308",
+    "1787444534710",
+    "1785935151890"
+  ]
 }
