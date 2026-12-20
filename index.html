@@ -366,15 +366,24 @@ const GH_BOOKS_JSDELIVR = (id) => `${GH_JSDELIVR_BASE}/books/${id}.json`;
 const _bookCache = {};
 
 // Load the index (metadata only, no chapters)
+// Baseline of what is currently published, so ghSave can tell when NEW chapters were added
+const _pubCounts = {};
+const _lastUpdateMap = {};
+function _trackIndex(j) {
+  ((j && j.books) || []).forEach(b => {
+    if (typeof b.chapterCount === 'number') _pubCounts[b.id] = b.chapterCount;
+    if (b.lastUpdate) _lastUpdateMap[b.id] = b.lastUpdate;
+  });
+}
 async function ghLoadIndex() {
   try {
     const res = await fetch(GH_INDEX_RAW + "?t=" + Date.now());
-    if (res.ok) return await res.json();
+    if (res.ok) { const j = await res.json(); _trackIndex(j); return j; }
   } catch {}
   // raw.githubusercontent.com failed — retry through jsDelivr's CDN
   try {
     const res2 = await fetch(GH_INDEX_JSDELIVR + "?t=" + Date.now());
-    if (res2.ok) return await res2.json();
+    if (res2.ok) { const j2 = await res2.json(); _trackIndex(j2); return j2; }
   } catch {}
   return null;
 }
@@ -526,7 +535,16 @@ async function ghSave(data, token) {
   // ── Build index.json (no chapters — metadata only) ──
   const indexBooks = (data.books || []).map(b => {
     const { chapters, ...meta } = b;
-    return { ...meta, chapterCount: (chapters || []).length };
+    const cur = (chapters || []).length;
+    const prev = _pubCounts[b.id];
+    let lu = meta.lastUpdate || _lastUpdateMap[b.id] || null;
+    // Only NEWLY ADDED chapters count as an update (edits to old chapters do not)
+    if (prev !== undefined && cur > prev) {
+      const last = (chapters || [])[cur - 1] || {};
+      const m = /chapter\s*(\d+)/i.exec(last.title || '');
+      lu = { at: Date.now(), chapter: m ? parseInt(m[1], 10) : cur };
+    }
+    return { ...meta, lastUpdate: lu, chapterCount: cur };
   });
   const indexData = {
     books: indexBooks,
@@ -534,7 +552,8 @@ async function ghSave(data, token) {
     adminCollections: data.adminCollections || [],
     pageLayout: data.pageLayout || [],
     holidayPromo: data.holidayPromo || null,
-    socials: data.socials || null
+    socials: data.socials || null,
+    featured: data.featured || []
   };
 
   // ── Get current branch ref ──
@@ -660,6 +679,12 @@ async function ghSave(data, token) {
   bookContents.forEach(bc => {
     _bookCache[bc.book.id] = bc.book;
     _bookSnapshot[bc.book.id] = bc.content;
+  });
+
+  // New baseline for update tracking
+  indexBooks.forEach(ib => {
+    _pubCounts[ib.id] = ib.chapterCount;
+    if (ib.lastUpdate) _lastUpdateMap[ib.id] = ib.lastUpdate;
   });
 
   // rss.xml + chapter pages were already saved in the commit above
@@ -1360,11 +1385,7 @@ function Header({ dark, setDark, data }) {
           </p>
         </div>
       </a>
-      <a href="#" style={{ display: 'block' }}>
-        <img src="header-art.jpg"
-             style={{ width: '100%', display: 'block', objectFit: 'contain', maxHeight: '420px', background: 'var(--ink-bg)' }}
-             onError={e => e.target.style.display='none'} />
-      </a>
+      <HeroSlideshow data={data} />
 
       {/* Slim top bar: just a hamburger (opens the sidebar) and the dark/light toggle */}
       <div className="flex items-center justify-between px-6 py-3" style={{ maxWidth: 900, margin: '0 auto' }}>
@@ -1564,6 +1585,7 @@ function Home({ data, remoteLoaded }) {
   const route = location.hash;
   if (route.startsWith('#/more/')) {
     const slug = route.split('/')[2];
+    if (slug === 'updated') return <UpdatedPage data={data} />;
     // Could be a status or a tag id
     const labelMap = { ongoing: 'Ongoing Translations', completed: 'Completed Translations', upcoming: 'Upcoming Translations' };
     if (labelMap[slug]) {
@@ -1596,6 +1618,7 @@ function Home({ data, remoteLoaded }) {
 
   return (
     <div style={{ maxWidth: 960, margin: '0 auto', padding: '32px 16px' }}>
+      {(() => { const upd = getUpdatedBooks(data, 6); return upd.length ? <JustUpdatedSection books={upd} /> : null; })()}
       {fullLayout.map(item => {
         if (item.type === 'section') {
           const books = section(item.id);
@@ -1668,6 +1691,211 @@ function SearchPage({ data }) {
       <div>
         {results.map(b => <BookListRow key={b.id} b={b} />)}
       </div>
+    </div>
+  );
+}
+
+
+/* ─── Just Updated + Featured slideshow ───────────────────── */
+function timeAgo(ts) {
+  const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (sec < 60) return 'just now';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return min + (min === 1 ? ' minute ago' : ' minutes ago');
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr + (hr === 1 ? ' hour ago' : ' hours ago');
+  const day = Math.floor(hr / 24);
+  if (day < 14) return day + (day === 1 ? ' day ago' : ' days ago');
+  const wk = Math.floor(day / 7);
+  return wk + ' weeks ago';
+}
+
+function getUpdatedBooks(data, limit) {
+  return (data.books || [])
+    .filter(b => (b.language || 'en') === 'en' && b.lastUpdate && b.lastUpdate.at)
+    .sort((a, z) => z.lastUpdate.at - a.lastUpdate.at)
+    .slice(0, limit);
+}
+
+function UpdateLine({ b }) {
+  if (!b.lastUpdate) return null;
+  return (
+    <div style={{ marginTop: 6, lineHeight: 1.35 }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)' }}>Latest: Chapter {b.lastUpdate.chapter}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: '#ef4444' }}>Updated {timeAgo(b.lastUpdate.at)}</div>
+    </div>
+  );
+}
+
+function JustUpdatedSection({ books }) {
+  return (
+    <div style={{ marginBottom: 48 }}>
+      <TagTitle title="Just Updated" />
+      <style>{`
+        .just-updated-row { display: flex; flex-direction: row; gap: 14px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .just-updated-row > * { flex: 0 0 150px; min-width: 150px; }
+      `}</style>
+      <div className="just-updated-row">
+        {books.map(b => (
+          <div key={b.id}>
+            <BookCard b={b} />
+            <UpdateLine b={b} />
+          </div>
+        ))}
+      </div>
+      <div style={{ textAlign: 'center', marginTop: 16 }}>
+        <a href="#/more/updated" style={{
+          display: 'inline-block', border: '1.5px solid var(--ink-accent)', color: 'var(--ink-text)',
+          borderRadius: 10, padding: '10px 28px', fontWeight: 700, fontSize: 14, textDecoration: 'none',
+        }}>See all updates →</a>
+      </div>
+    </div>
+  );
+}
+
+function UpdatedPage({ data }) {
+  const books = getUpdatedBooks(data, 20);
+  return (
+    <div style={{ maxWidth: 960, margin: '0 auto', padding: '32px 16px' }}>
+      <a href="#" style={{ color: 'var(--ink-muted)', fontSize: 13, textDecoration: 'none' }}>← Back to home</a>
+      <h2 style={{ fontSize: 24, fontWeight: 800, color: 'var(--ink-text)', marginTop: 20, marginBottom: 16 }}>Just Updated</h2>
+      {books.length === 0 && <p style={{ color: 'var(--ink-muted)' }}>No recent updates yet.</p>}
+      {books.map(b => (
+        <div key={b.id} style={{ marginBottom: 6 }}>
+          <BookListRow b={b} />
+          <div style={{ padding: '0 4px 14px' }}><UpdateLine b={b} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HeroSlideshow({ data }) {
+  const featured = (data.featured || [])
+    .map(id => (data.books || []).find(b => b.id === id))
+    .filter(b => b && b.cover)
+    .slice(0, 6);
+  const trackRef = React.useRef(null);
+  const pausedUntil = React.useRef(0);
+  const [idx, setIdx] = React.useState(0);
+  const total = 1 + featured.length;
+
+  const goTo = i => {
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  };
+  const pause = () => { pausedUntil.current = Date.now() + 8000; };
+
+  React.useEffect(() => {
+    if (total < 2) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => {
+      const el = trackRef.current;
+      if (!el || Date.now() < pausedUntil.current) return;
+      const cur = Math.round(el.scrollLeft / el.clientWidth);
+      goTo((cur + 1) % total);
+    }, 3000);
+    return () => clearInterval(t);
+  }, [total]);
+
+  const painting = (
+    <a href="#" style={{ display: 'block', height: '100%' }}>
+      <img src="header-art.jpg"
+           style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', background: 'var(--ink-bg)' }}
+           onError={e => e.target.style.display = 'none'} />
+    </a>
+  );
+
+  if (!featured.length) {
+    return (
+      <a href="#" style={{ display: 'block' }}>
+        <img src="header-art.jpg"
+             style={{ width: '100%', display: 'block', objectFit: 'contain', maxHeight: '420px', background: 'var(--ink-bg)' }}
+             onError={e => e.target.style.display = 'none'} />
+      </a>
+    );
+  }
+
+  return (
+    <div>
+      <style>{`.hero-track::-webkit-scrollbar { display: none; }`}</style>
+      <div ref={trackRef} className="hero-track"
+           onScroll={e => setIdx(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+           onTouchStart={pause} onPointerDown={pause} onWheel={pause}
+           style={{
+             display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none',
+             WebkitOverflowScrolling: 'touch', height: 'min(56vw, 420px)',
+           }}>
+        <div style={{ flex: '0 0 100%', scrollSnapAlign: 'start', height: '100%' }}>{painting}</div>
+        {featured.map(b => (
+          <a key={b.id} href={`#/book/${b.id}`}
+             style={{
+               flex: '0 0 100%', scrollSnapAlign: 'start', position: 'relative', overflow: 'hidden',
+               display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%',
+             }}>
+            <div style={{
+              position: 'absolute', inset: 0, backgroundImage: `url("${b.cover}")`,
+              backgroundSize: 'cover', backgroundPosition: 'center',
+              filter: 'blur(22px) saturate(1.25)', transform: 'scale(1.3)',
+            }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.18)' }} />
+            <img src={b.cover} alt={b.title}
+                 style={{
+                   position: 'relative', height: '88%', width: 'auto', maxWidth: '90%', objectFit: 'contain',
+                   borderRadius: 8, boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                 }} />
+          </a>
+        ))}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 16px' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-text)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          ⭐ Featured books{idx > 0 && featured[idx - 1] ? ' · ' + featured[idx - 1].title : ''}
+        </span>
+        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          {Array.from({ length: total }).map((_, i) => (
+            <button key={i} aria-label={'Slide ' + (i + 1)} onClick={() => { pause(); goTo(i); }}
+                    style={{
+                      width: 8, height: 8, borderRadius: 99, border: 'none', padding: 0, cursor: 'pointer',
+                      background: i === idx ? 'var(--ink-text)' : 'var(--ink-border)',
+                    }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeaturedManager({ data, setData }) {
+  const ids = data.featured || [];
+  const books = data.books || [];
+  const save = next => setData({ ...data, featured: next });
+  const move = (i, d) => {
+    const j = i + d; if (j < 0 || j >= ids.length) return;
+    const a = ids.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a);
+  };
+  const available = books.filter(b => !ids.includes(b.id));
+  return (
+    <div>
+      <p style={{ color: 'var(--ink-muted)', fontSize: 14, marginBottom: 14 }}>
+        Pick up to 6 books for the front-page slideshow. They appear after your header painting, in this order, using each book’s cover. Changes apply after you press Publish.
+      </p>
+      {ids.map((id, i) => {
+        const b = books.find(x => x.id === id);
+        return (
+          <div key={id} style={{ display: 'flex', gap: 8, alignItems: 'center', border: '1px solid var(--ink-border)', borderRadius: 12, padding: 10, marginBottom: 8, background: 'var(--ink-card)' }}>
+            <span style={{ flex: 1, fontWeight: 600, fontSize: 14 }}>{b ? b.title : '(missing book)'}{b && !b.cover ? ' — no cover, will be skipped' : ''}</span>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto' }} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto' }} onClick={() => move(i, 1)} disabled={i === ids.length - 1}>↓</button>
+            <button className="admin-input" style={{ cursor: 'pointer', width: 'auto', color: '#dc2626' }} onClick={() => save(ids.filter(x => x !== id))}>Remove</button>
+          </div>
+        );
+      })}
+      {ids.length < 6 ? (
+        <select className="admin-input" style={{ width: '100%', marginTop: 8 }} value="" onChange={e => { if (e.target.value) save([...ids, e.target.value]); }}>
+          <option value="">+ Add a featured book…</option>
+          {available.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}
+        </select>
+      ) : <p style={{ color: 'var(--ink-muted)', fontSize: 13 }}>You have 6 featured books, the maximum. Remove one to add another.</p>}
     </div>
   );
 }
@@ -4859,6 +5087,7 @@ function Admin({ data, setData, pushToGitHub, incompleteBookIds, retryLoadMissin
           { id: 'collections', label: '📁 My Collections' },
           { id: 'holiday', label: '🎁 Holiday Packages' },
           { id: 'socials', label: '💬 Socials' },
+          { id: 'featured', label: '⭐ Featured' },
           { id: 'analytics', label: '📊 Analytics' },
           { id: 'settings', label: '⚙ Settings' }
         ].map(tab => (
@@ -4924,6 +5153,7 @@ function Admin({ data, setData, pushToGitHub, incompleteBookIds, retryLoadMissin
 
       {adminTab === 'holiday' && <HolidayManager data={data} setData={setData} />}
       {adminTab === 'socials' && <SocialsManager data={data} setData={setData} />}
+      {adminTab === 'featured' && <FeaturedManager data={data} setData={setData} />}
 
       {/* ── Settings tab ── */}
       {adminTab === 'settings' && <SettingsPanel />}
